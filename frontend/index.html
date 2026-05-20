@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServicePulse AI - Dealership Health Report</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="container">
+            <h1 class="logo">ServicePulse <span>AI</span></h1>
+            <p class="tagline">Automotive Service Operations Health Report</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Upload Section -->
+        <section id="upload-section" class="view">
+            <div class="card upload-card">
+                <div class="upload-area" id="drop-zone">
+                    <div class="upload-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                    </div>
+                    <h2>Upload Service Report</h2>
+                    <p>Drag and drop your CSV or Excel file here, or click to browse</p>
+                    <p class="file-hint">Supported formats: .csv, .xlsx, .xls</p>
+                    <input type="file" id="file-input" accept=".csv, .xlsx, .xls" hidden>
+                    <button id="browse-btn" class="btn btn-primary">Browse Files</button>
+                </div>
+                
+                <div class="data-hint">
+                    <h3>Report Requirements</h3>
+                    <p>For best results, include: <strong>RO Number, Advisor, Technician, RO Age, Status Notes, and Recommendations.</strong></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading State -->
+        <div id="loading-state" class="view hidden">
+            <div class="skeleton-container">
+                <div class="skeleton skeleton-title"></div>
+                <div class="skeleton-grid">
+                    <div class="skeleton skeleton-card"></div>
+                    <div class="skeleton skeleton-card"></div>
+                    <div class="skeleton skeleton-card"></div>
+                    <div class="skeleton skeleton-card"></div>
+                </div>
+                <div class="skeleton skeleton-text"></div>
+                <div class="skeleton skeleton-block"></div>
+            </div>
+            <div class="loading-overlay">
+                <div class="spinner"></div>
+                <p>Analyzing Dealership Health...</p>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="view hidden">
+            <div class="dashboard-header">
+                <h2>Service Operations Health Overview</h2>
+                <div class="dashboard-actions">
+                    <button id="download-report" class="btn btn-outline">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Download Manager Report
+                    </button>
+                    <button id="new-upload" class="btn btn-text">Upload New Report</button>
+                </div>
+            </div>
+
+            <!-- Summary Metrics -->
+            <div class="metrics-grid">
+                <div class="metric-card" data-metric="total-ros">
+                    <span class="label">Total ROs</span>
+                    <span class="value" id="val-total-ros">0</span>
+                </div>
+                <div class="metric-card risk-high" data-metric="aged-ros">
+                    <span class="label">Aged ROs</span>
+                    <span class="value" id="val-aged-ros">0</span>
+                </div>
+                <div class="metric-card risk-med" data-metric="stalled">
+                    <span class="label">Stalled Vehicles</span>
+                    <span class="value" id="val-stalled">0</span>
+                </div>
+                <div class="metric-card risk-high" data-metric="overloaded">
+                    <span class="label">Overloaded Techs</span>
+                    <span class="value" id="val-overloaded">0</span>
+                </div>
+                <div class="metric-card risk-crit" data-metric="at-risk">
+                    <span class="label">At-Risk Customers</span>
+                    <span class="value" id="val-at-risk">0</span>
+                </div>
+            </div>
+
+            <div class="health-score-container">
+                <div class="health-score-card">
+                    <div class="score-circle" id="health-score-circle">
+                        <span class="score-value" id="val-health-score">0</span>
+                        <span class="score-label">Health Score</span>
+                    </div>
+                    <div class="score-meta">
+                        <h3 id="health-status-text">Analysis Complete</h3>
+                        <p id="health-summary">Based on your latest report, we found several areas needing immediate attention.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Categories -->
+            <div class="risk-sections" id="risk-sections-container">
+                <!-- Sections will be injected here -->
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <div class="container">
+            <p>&copy; 2026 ServicePulse AI. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <template id="risk-section-template">
+        <div class="card risk-card">
+            <div class="risk-card-header">
+                <div class="risk-title-group">
+                    <span class="risk-icon"></span>
+                    <h3 class="risk-title"></h3>
+                    <span class="badge"></span>
+                </div>
+                <button class="toggle-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+            </div>
+            <div class="risk-card-body">
+                <p class="risk-description"></p>
+                <div class="risk-items-list">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>RO #</th>
+                                <th>Customer</th>
+                                <th>Advisor</th>
+                                <th>Tech</th>
+                                <th>Age</th>
+                                <th>Status</th>
+                                <th>Last Update</th>
+                            </tr>
+                        </thead>
+                        <tbody class="risk-items-tbody">
+                            <!-- Items injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script src="app.js"></script>
+</body>
+</html>
